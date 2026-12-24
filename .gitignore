@@ -1,4 +1,4 @@
-# Local configuration and GitHub App credentials
+# Local configuration, API credentials and private keys
 .env
 .env.*
 !.env.example

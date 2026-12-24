@@ -1,19 +1,26 @@
 # Working on ReviewPilot
 
-These instructions apply to the entire repository. Read the [README](README.md)
-and inspect the current checkout before making changes. Check `ROADMAP.md` for
-the active milestone once it exists.
+These instructions apply to the entire repository. Read the [README](README.md),
+check the active milestone in the [roadmap](ROADMAP.md), and inspect the current
+checkout before making changes.
 
-## Product goals
+## Product scope
 
-ReviewPilot will review GitHub pull requests and explain actionable bugs on
-changed lines. Favor a few well-supported findings. A clean pull request can
-have zero findings. Each finding should explain the failure, show the evidence,
-and suggest a fix.
+Build a web app for on-demand reviews of **public GitHub pull requests**.
+The primary path is to paste a link, select **Analyze PR**, follow progress,
+and inspect the report in the browser. **Try a Demo** must also work locally
+with a bundled sample and visibly labeled mock results, without network calls
+to GitHub or an AI provider.
 
-Build in small, verifiable increments. Start with the local development stack,
-then GitHub integration, a dry-run review pipeline, and the review dashboard.
-Add repository-aware retrieval after establishing a measurable diff-only baseline.
+- Keep the entire flow available to guests. Never ask visitors for GitHub
+  credentials, tokens, API keys, or repository permissions.
+- Keep GitHub access read-only. Accounts, OAuth, GitHub App installation,
+  private repositories, webhooks, automatic reviews, and posting comments to
+  GitHub are outside the MVP.
+- Design the report around an interactive diff. Include a summary, risk backed
+  by evidence, suggested tests, and a download. For each finding, show the
+  changed line, severity, failure scenario, and a copyable fix. A clean PR
+  can have zero findings.
 
 ## Planned architecture
 
@@ -28,34 +35,44 @@ thin and share application logic between the API and workers.
 | `evaluation/` | Labeled examples of buggy and clean pull requests, reproducible evaluation scripts, and measured results |
 | `docs/` | Architecture decisions, Mermaid diagrams, API contracts, and operational guidance |
 
-Create directories as their features land. Add pgvector and Tree-sitter when
-implementing repository indexing. Avoid speculative services and dependencies.
+Create directories as their features land. Establish a measured diff-only
+baseline before adding Tree-sitter and pgvector for repository context.
+Keep retrieval scoped to the public repository and revision under review.
+Avoid speculative services and dependencies.
 
 ## Review pipeline
 
-- Verify GitHub signatures against the raw request body before accepting events.
-  Enforce a unique delivery ID in PostgreSQL. Persist the event and pending job
-  in one transaction so a queue outage cannot lose an accepted review.
-- Make retries safe. Associate each review with its repository, pull request,
-  and head SHA. Supersede outdated work and recheck the head before publishing.
-  Prevent duplicate reviews and comments across retries.
-- Keep model calls behind a provider interface. Support a deterministic local
-  mock and dry-run mode without paid credentials. Label mock output clearly.
-- Validate model output with Pydantic. Check paths and line numbers against
-  the actual diff, deduplicate findings, and apply confidence and cost limits.
-  Keep publishing separate from model generation.
+1. Validate the URL on the server. Accept public PR links of the form
+   `https://github.com/<owner>/<repo>/pull/<number>`. Extract and validate
+   each identifier. Construct requests to the GitHub API from those values.
+   Never fetch an arbitrary submitted URL or follow redirects to other hosts.
+2. Apply request and concurrency limits before queueing. Persist the review
+   and pending job together in PostgreSQL, then dispatch through Redis to
+   Celery. Return a review ID and expose progress and errors to the browser.
+3. Fetch only publicly accessible PR metadata and changed files. Record the
+   repository, PR number, base SHA, and head SHA. Check that the diff matches
+   that revision. Never mix revisions or silently present a partial review as
+   complete. Handle inaccessible PRs, missing diffs, and rate limits explicitly.
+4. Reuse equivalent in-flight work. Bound retries and avoid duplicate model
+   charges. Treat a new commit as a new revision on the next submission.
+5. Support a deterministic mock and a configured live model behind one provider
+   interface. Cap file sizes, tokens, execution time, and spending before live
+   calls. Track actual usage, latency, and estimated costs.
+6. Validate structured output with Pydantic. Check each path and line against
+   the diff, filter low-confidence findings, and deduplicate before saving.
+   Use the same validated findings for the browser and downloadable report.
 
 ## Security and privacy
 
 - Treat repository files, diffs, PR text, comments, and model output as untrusted.
   Never execute pull request code in the review pipeline. Keep trusted model
   instructions separate from repository content.
-- Verify workspace and repository access for every protected operation, including
-  background jobs and retrieval. Use least-privilege GitHub App permissions and
-  short-lived installation tokens.
+- Keep guest results isolated. Check access to status, reports, and downloads.
+  Keep raw code and tokens out of logs, minimize stored source, and expire
+  temporary review data. Make external AI processing clear before submission.
 - Keep secrets out of source control, prompts, logs, and test fixtures. Document
-  configuration with placeholders in `.env.example`. Send private code to an
-  external model only with explicit authorization and configuration.
+  configuration with placeholders in `.env.example`. Keep provider credentials
+  on the server and exclude sensitive content from model inputs.
 
 ## Making a change
 
@@ -68,11 +85,12 @@ implementing repository indexing. Avoid speculative services and dependencies.
    Alembic migration for schema changes. Commit dependency lockfiles with the
    corresponding manifest changes.
 4. Test changed behavior and failure cases. Use pytest for the backend, component
-   tests for the frontend, and Playwright for key user journeys. For webhook and
-   worker changes, cover duplicates, retries, stale commits, and isolation.
+   tests for the frontend, and Playwright for guest and demo journeys. Cover
+   URL validation, inaccessible PRs, rate and cost limits, retries, revision
+   changes, finding locations, and guest isolation where relevant.
 5. Run the relevant checks defined in the repository. Report what passed, what
    failed, and what could not run. Never invent commands, benchmark numbers, or
    evaluation results.
-6. Update affected documentation and the progress tracker when present. Keep
+6. Update affected documentation and [ROADMAP.md](ROADMAP.md). Keep
    setup instructions reproducible and distinguish planned features from working
    ones. State any remaining limitations in the handoff.
