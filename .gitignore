@@ -1,0 +1,64 @@
+# Local configuration and GitHub App credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+!.env.sample
+.envrc
+*.pem
+*.key
+/secrets/
+
+# Python, uv and test tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.uv-cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Node.js, Next.js and Playwright
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/frontend/out/
+.vercel/
+.pnpm-store/
+coverage/
+playwright-report/
+test-results/
+
+# Build and runtime output
+build/
+dist/
+*.log
+*.pid
+celerybeat-schedule*
+
+# Local Docker Compose overrides and database volumes
+/compose.override.yml
+/compose.override.yaml
+/docker-compose.override.yml
+/docker-compose.override.yaml
+/.docker-data/
+/postgres_data/
+/redis_data/
+/data/postgres/
+/data/redis/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
