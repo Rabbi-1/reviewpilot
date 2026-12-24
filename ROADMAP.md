@@ -1,14 +1,15 @@
 # ReviewPilot roadmap
 
-**Current state** — Repository setup and [project guidelines](AGENTS.md) are
-in place. Application development starts with milestone 1.
+**Up next** · Milestone 1, the local development stack.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
 installing an app, or granting repository access.
 
-Milestones 1–4 deliver the first usable review. Check off each item after
-verifying it and update the current state as work lands.
+## Project setup
+
+- [x] Define the [guest review workflow](README.md) and [development conventions](AGENTS.md).
+- [x] Map the [proposed system architecture](docs/assets/architecture.svg).
 
 ## 1. Run the local stack
 
@@ -49,7 +50,7 @@ verifying it and update the current state as work lands.
 
 - [ ] Load-test the queue and API, verify recovery from provider failures, and document operational limits.
 - [ ] Deploy the web app and verify both the demo and a public PR review from a fresh browser session.
-- [ ] Publish setup instructions, architecture diagrams, reproducible evaluation results, and a demo walkthrough.
+- [ ] Check the architecture diagram against the deployed system and add setup instructions and measured results to the README.
 
 ## Outside the MVP
 
