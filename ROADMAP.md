@@ -1,0 +1,58 @@
+# ReviewPilot roadmap
+
+**Current state** — Repository setup and [project guidelines](AGENTS.md) are
+in place. Application development starts with milestone 1.
+
+**MVP goal** — A visitor can paste a public GitHub pull request URL, follow
+the analysis, and inspect a report in the browser without signing in,
+installing an app, or granting repository access.
+
+Milestones 1–4 deliver the first usable review. Check off each item after
+verifying it and update the current state as work lands.
+
+## 1. Run the local stack
+
+- [ ] Start Next.js, FastAPI, PostgreSQL, and Redis with Docker Compose from a fresh checkout.
+- [ ] Apply Alembic migrations to an empty database and verify API readiness against both data stores.
+- [ ] Document local setup and run linting and tests in CI.
+
+## 2. Try a sample review
+
+- [ ] Make **Try a Demo** load a bundled sample PR and a deterministic mock review.
+- [ ] Label the mock results clearly and verify the demo works offline without API keys.
+
+## 3. Review a public pull request on demand
+
+- [ ] Accept `https://github.com/<owner>/<repo>/pull/<number>` through the form and API.
+- [ ] Reject invalid URLs and handle inaccessible PRs, missing diffs, and GitHub rate limits.
+- [ ] Read the public diff without writing to GitHub and record the exact commits reviewed.
+- [ ] Apply request and concurrency limits before queueing. Test that guests can access only their own reviews.
+- [ ] Queue work through Redis and Celery, persist progress in PostgreSQL, and show failures in the UI.
+- [ ] Test retries, duplicate submissions, and new commits arriving during a review.
+
+## 4. Analyze the diff and deliver the report
+
+- [ ] Enforce input size, time, token, and spending limits before enabling live AI calls.
+- [ ] Connect a live AI provider alongside the mock. Explain what code is sent and record usage and latency.
+- [ ] Validate and deduplicate model findings against changed lines. Test a clean PR with zero findings.
+- [ ] Show a summary, risk assessment with evidence, and suggested tests.
+- [ ] Link each finding to the interactive diff with severity, an explanation, and a copyable fix.
+- [ ] Offer a downloadable report and verify the full guest flow in Playwright.
+
+## 5. Measure the value of repository context
+
+- [ ] Establish a diff-only baseline on labeled buggy and clean PRs.
+- [ ] Retrieve relevant code from the same public repository revision using Tree-sitter and pgvector.
+- [ ] Compare precision, recall, finding location accuracy, latency, and cost on the same examples.
+
+## 6. Deploy and showcase
+
+- [ ] Load-test the queue and API, verify recovery from provider failures, and document operational limits.
+- [ ] Deploy the web app and verify both the demo and a public PR review from a fresh browser session.
+- [ ] Publish setup instructions, architecture diagrams, reproducible evaluation results, and a demo walkthrough.
+
+## Outside the MVP
+
+Accounts, GitHub OAuth, private repositories, GitHub App installation,
+webhooks, and posting reviews back to GitHub are optional future work.
+The public link workflow will remain available without an account.

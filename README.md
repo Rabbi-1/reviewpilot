@@ -1,41 +1,64 @@
 # ReviewPilot
 
-ReviewPilot is an AI code reviewer for GitHub pull requests. Its goal is to help
-developers spot bugs before merging by showing what can go wrong, where it can
-happen, and how to fix it.
+**Paste a PR. Get an AI code review.**
 
-**Status** — Early development. This repository contains the project guidelines
-and Git conventions. There is no runnable application yet.
+ReviewPilot will turn a public GitHub pull request link into an interactive
+code review in your browser. Anyone will be able to use it without signing
+in, installing an app, or granting access to a repository.
 
-## First milestone
+**Status** — Planning and repository setup. There is no runnable app yet.
+The [roadmap](ROADMAP.md) tracks what we will build and how we'll verify it.
 
-Run the Next.js dashboard, FastAPI service, PostgreSQL, and Redis locally with
-Docker Compose. Verify that the API can reach both data stores and that
-database migrations and automated tests pass.
+## How it will work
 
-## How a review will work
+1. **Paste a link.** Enter a URL like `https://github.com/owner/repo/pull/42`
+   and select **Analyze PR**. To explore a sample, choose **Try a Demo**.
+2. **Follow the analysis.** Watch ReviewPilot fetch the changed files,
+   analyze the diff, and check each finding against the code.
+3. **Inspect the report.** Read the summary, see which changes carry risk
+   and why, and jump to the relevant lines in the interactive diff. Each
+   finding includes a severity, an explanation, and a fix you can copy.
+4. **Take the results with you.** Review the suggested tests and download
+   the report. ReviewPilot won't post comments or modify the repository.
+
+The first version will review **public pull requests on demand**. Each report
+will identify the commits it covers. If the author pushes new changes, submit
+the link again to review the updated diff.
+
+## Planned architecture
+
+The browser submits the link and checks progress while a background worker
+handles the review. The worker only reads public data from GitHub.
 
 ```mermaid
-flowchart LR
-    GH[GitHub App] -->|PR webhook| API[FastAPI]
-    API -->|Record delivery and job| DB[(PostgreSQL)]
-    DB -->|Pending jobs| D[Job dispatcher]
-    D --> Q[(Redis)]
-    Q --> W[Celery worker]
-    W -->|Fetch diff| GH
-    W <--> AI[Mock or configured AI provider]
-    W -->|Save validated findings| DB
-    W -->|Publish if enabled| GH
-    UI[Next.js dashboard] -->|REST| API
+sequenceDiagram
+    participant UI as Next.js
+    participant API as FastAPI
+    participant W as Celery worker
+    participant GH as GitHub
+    participant AI as AI provider
+    UI->>API: Submit public PR link
+    API->>API: Validate link and check usage limits
+    Note over API,W: Save the job in PostgreSQL and queue it via Redis
+    API-->>UI: Return review ID
+    par Analyze the pull request
+        W->>GH: Read public PR and changed files
+        GH-->>W: Commit IDs and diff
+        W->>AI: Request a review within budget
+        AI-->>W: Return proposed findings
+        W->>W: Validate findings and save report in PostgreSQL
+    and Show progress
+        UI->>API: Check review status
+        API-->>UI: Return current progress
+    end
+    UI->>API: Fetch completed review
+    API-->>UI: Return report
 ```
 
-The first review will run in **dry-run mode** with a local mock provider.
-Developers will be able to inspect findings without paying for API access or
-posting comments to GitHub.
-
-Before publishing a review, the worker will verify that each finding points
-to a changed line and that the pull request still has the same head commit.
-Repeated webhook deliveries should produce only one review.
+**Try a Demo** will use a bundled pull request and a clearly labeled mock
+review. It will run locally without API keys or calls to GitHub or an AI
+provider. We'll measure review quality on diffs before adding retrieval of
+related code from the repository.
 
 ## Development workflow
 
@@ -46,7 +69,7 @@ clean working tree.
 ```bash
 git switch main
 git pull --ff-only origin main
-git switch -c feat/github-webhook-validation
+git switch -c feat/public-pr-input
 ```
 
 ### Branches and commits
@@ -62,8 +85,8 @@ Choose a type for each change. Omit the parentheses when there is no scope.
 
 | Change | Branch | Commit or PR title |
 | --- | --- | --- |
-| Feature | `feat/github-webhook-validation` | `feat(github): verify webhook signatures` |
-| Bug fix | `fix/duplicate-reviews` | `fix(worker): skip duplicate deliveries` |
+| Feature | `feat/public-pr-input` | `feat(web): accept public pull request links` |
+| Bug fix | `fix/duplicate-reviews` | `fix(worker): reuse pending reviews on retry` |
 | Documentation | `docs/local-setup` | `docs: explain local setup` |
 | Maintenance | `chore/repository-setup` | `chore(repo): add project guidelines and ignore rules` |
 
@@ -74,7 +97,7 @@ changes, and `ci` for automation workflows.
 ### Pull requests
 
 - Keep commits focused. Describe the problem, the change, and how you tested it.
-- Call out database migrations, new environment variables, and changes to GitHub permissions.
+- Call out migrations, new environment variables, and changes to data handling or AI costs.
 - Run the relevant checks and resolve failures before merging.
 - Prefer a squash merge using the PR title, then delete the merged branch.
 
