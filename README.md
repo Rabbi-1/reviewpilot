@@ -6,9 +6,27 @@ ReviewPilot will show where a change could introduce a bug, how to reproduce it
 and what to fix. You can explore the diff in your browser without signing in,
 installing a GitHub App or granting repository access.
 
-**Status** · Design stage. The application is not yet runnable. [View the roadmap](ROADMAP.md).
+**Status** · The homepage and API health endpoint run locally. PR analysis and
+the demo are still planned. [View the roadmap](ROADMAP.md).
 
-## System architecture
+## Run the API
+
+With Python 3.13 or newer and uv installed, run these commands from the repository root.
+uv uses the versions in [backend/uv.lock](backend/uv.lock).
+
+```sh
+cd backend
+uv run --locked uvicorn app.main:app --reload
+```
+
+Open [the health endpoint](http://127.0.0.1:8000/api/v1/health) to check for
+`{"status":"ok"}`. This confirms the API can respond. It does not check
+PostgreSQL or Redis.
+
+From `backend/`, run `uv run --locked pytest` for tests, `uv run --locked ruff check`
+for linting and `uv run --locked ruff format --check` for formatting.
+
+## Planned architecture
 
 [![ReviewPilot system architecture. Next.js and FastAPI accept public PR links. Redis queues work for Celery, which reads GitHub, requests AI feedback and saves validated results in PostgreSQL.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
 
