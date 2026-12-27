@@ -1,6 +1,6 @@
 # ReviewPilot roadmap
 
-**Up next** · Finish Milestone 1 by running linting and tests in GitHub Actions.
+**Up next** · Build the offline **Try a Demo** flow with a bundled sample PR and a clearly labeled mock review.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
@@ -16,7 +16,7 @@ installing an app, or granting repository access.
 - [x] Start Next.js, FastAPI, PostgreSQL, and Redis with Docker Compose from a fresh checkout.
 - [x] Apply Alembic migrations to an empty database and verify API readiness against both data stores.
 - [x] Document local setup and verification in the [README](README.md#run-locally).
-- [ ] Run linting and tests in CI.
+- [x] Run linting and tests in [GitHub Actions](.github/workflows/ci.yml).
 
 ## 2. Try a sample review
 
