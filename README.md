@@ -69,6 +69,14 @@ before `uvicorn`. Full readiness also requires a reachable Redis instance.
 From `backend/`, run `uv run --locked pytest` for unit tests, `uv run --locked ruff check`
 for linting and `uv run --locked ruff format --check` for formatting.
 
+## Continuous integration
+
+[GitHub Actions](.github/workflows/ci.yml) runs on pushes to any branch and
+pull requests targeting `main`. Each run starts the Compose stack with a fresh
+database, checks readiness through Next.js, and verifies the schema against
+the migrations. It runs Ruff, pytest with PostgreSQL and Redis, ESLint, and
+a production build that checks TypeScript.
+
 ## Planned architecture
 
 [![ReviewPilot system architecture. Next.js and FastAPI accept public PR links. Redis queues work for Celery, which reads GitHub, requests AI feedback and saves validated results in PostgreSQL.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
