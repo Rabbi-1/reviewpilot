@@ -1,0 +1,8 @@
+*
+!package.json
+!package-lock.json
+!next.config.ts
+!eslint.config.mjs
+!tsconfig.json
+!public/
+!src/
