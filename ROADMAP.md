@@ -1,6 +1,6 @@
 # ReviewPilot roadmap
 
-**Up next** · Milestone 1, the local development stack.
+**Up next** · Finish Milestone 1 by running linting and tests in GitHub Actions.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
@@ -13,9 +13,10 @@ installing an app, or granting repository access.
 
 ## 1. Run the local stack
 
-- [ ] Start Next.js, FastAPI, PostgreSQL, and Redis with Docker Compose from a fresh checkout.
-- [ ] Apply Alembic migrations to an empty database and verify API readiness against both data stores.
-- [ ] Document local setup and run linting and tests in CI.
+- [x] Start Next.js, FastAPI, PostgreSQL, and Redis with Docker Compose from a fresh checkout.
+- [x] Apply Alembic migrations to an empty database and verify API readiness against both data stores.
+- [x] Document local setup and verification in the [README](README.md#run-locally).
+- [ ] Run linting and tests in CI.
 
 ## 2. Try a sample review
 
