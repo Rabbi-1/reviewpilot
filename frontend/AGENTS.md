@@ -1,3 +1,17 @@
+# ReviewPilot frontend
+
+Read the [project guidance](../AGENTS.md) and [frontend setup](README.md).
+Use the App Router, TypeScript, Tailwind and CSS modules. Keep fonts and
+artwork local so the demo can run without an internet connection after load.
+
+- Keep the PR input separate from the bundled sample. Preserve the visitor's
+  text when the demo closes and return focus to **Try a Demo**.
+- Keep the heading upright and the field underlined. Check the fingertip
+  alignment at 320px and desktop widths after changing the layout or artwork.
+- Run lint, a production build and the [browser tests](README.md#browser-tests)
+  for UI changes. When enabling live intake, test it separately and keep the
+  demo checks that block API and external requests.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
