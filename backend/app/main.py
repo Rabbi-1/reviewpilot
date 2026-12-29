@@ -7,7 +7,7 @@ from redis.backoff import NoBackoff
 from redis.retry import Retry
 from sqlalchemy import create_engine
 
-from app.api import health
+from app.api import health, pull_requests
 from app.config import database_url, redis_url
 
 API_PREFIX = "/api/v1"
@@ -45,3 +45,4 @@ app = FastAPI(
     redoc_url=None,
 )
 app.include_router(health.router, prefix=API_PREFIX)
+app.include_router(pull_requests.router, prefix=API_PREFIX)

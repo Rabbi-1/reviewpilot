@@ -1,7 +1,7 @@
 # ReviewPilot roadmap
 
-**Up next** · Milestone 3 starts with server-side validation of public GitHub
-PR links. Connect the form to the API and keep the offline demo independent.
+**Up next** · Milestone 3 continues with guest review submission. Reuse the
+URL validator and keep the offline demo independent.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
@@ -27,8 +27,9 @@ installing an app, or granting repository access.
 
 ## 3. Review a public pull request on demand
 
-- [ ] Accept `https://github.com/<owner>/<repo>/pull/<number>` through the form and API.
-- [ ] Reject invalid URLs and handle inaccessible PRs, missing diffs, and GitHub rate limits.
+- [x] [Validate GitHub PR links](README.md#validate-a-pull-request-link) in FastAPI and test valid and invalid inputs.
+- [ ] Accept explicit review submissions through the form and API.
+- [ ] Handle inaccessible PRs, missing diffs, and GitHub rate limits.
 - [ ] Read the public diff without writing to GitHub and record the exact commits reviewed.
 - [ ] Apply request and concurrency limits before queueing. Test that guests can access only their own reviews.
 - [ ] Queue work through Redis and Celery, persist progress in PostgreSQL, and show failures in the UI.
