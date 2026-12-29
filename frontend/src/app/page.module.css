@@ -1,0 +1,171 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1920px);
+  min-height: 100svh;
+  margin: auto;
+  container-type: inline-size;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  align-items: start;
+  min-height: max(49px, 5.33cqw);
+  padding: max(15px, 1.7cqw) 2.5cqw 0;
+  font-size: clamp(11px, 1.22cqw, 14px);
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.preview,
+.hero:not([hidden]) {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.hero {
+  /* The width reserved for Analyze PR also sets the horizontal fingertip offset. */
+  --action-width: clamp(108px, 13cqw, 151px);
+}
+
+.wordmark {
+  text-align: center;
+  text-rendering: geometricPrecision;
+  margin-top: 1.4cqw;
+  font-size: 10.8cqw;
+  line-height: 1;
+  letter-spacing: -0.013em;
+}
+
+.wordmark span {
+  font-size: 1.03em;
+  letter-spacing: normal;
+}
+
+.prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--action-width);
+  align-items: center;
+  width: clamp(375px, 46cqw, 540px);
+  margin: max(14px, 1.73cqw) auto clamp(8px, 1.18cqw, 14px);
+}
+
+.prompt input {
+  width: 100%;
+  min-width: 0;
+  height: clamp(44px, 4.5cqw, 50px);
+  padding: 1px 4px 2px;
+  border-bottom: 1px solid #ddd;
+  border-radius: 0;
+  font-size: clamp(12.8px, 1.2cqw, 14.4px);
+  letter-spacing: -0.025em;
+  appearance: none;
+}
+
+.prompt input:placeholder-shown {
+  text-align: center;
+}
+
+.prompt input::placeholder {
+  font-size: clamp(12px, 1.2cqw, 14.4px);
+  color: #efefef;
+  opacity: 1;
+}
+
+.prompt input:focus {
+  padding-bottom: 0;
+  border-bottom: 3px solid white;
+  outline: none;
+}
+
+.portrait {
+  position: relative;
+  flex: 1 0 265px;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.portrait img {
+  position: absolute;
+  left: calc(50% - var(--action-width) / 2);
+  width: min(148cqh, 120cqw);
+  max-width: none;
+  height: auto;
+  /* Anchor (491, 830) in the original 1152 × 2048 artwork to the input. */
+  transform: translate(-42.62%, -40.52734%);
+  filter: contrast(1.055);
+  mask-image: linear-gradient(black 96%, transparent);
+}
+
+.report:not([hidden]) {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  padding: 24px 2.5cqw;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 2.5cqw 3cqw;
+  font-size: clamp(11px, 1.15cqw, 14px);
+  line-height: 1.25;
+}
+
+@media (pointer: coarse) {
+  .prompt input {
+    /* Keep the browser from zooming the page when the field receives focus. */
+    font-size: 16px;
+  }
+}
+
+@media (width >= 626px) {
+  .hero:not([hidden]) ~ .actions {
+    position: absolute;
+    inset: auto 0 0;
+  }
+}
+
+@media (width < 626px) {
+  .header {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 6px;
+    padding: 18px 4.4cqw 20px;
+  }
+
+  .hero:not([hidden]) {
+    --action-width: clamp(95px, 24cqw, 111px);
+    flex: none;
+  }
+
+  .prompt {
+    width: min(84cqw, 400px);
+    margin-top: 30px;
+  }
+
+  .portrait {
+    flex: none;
+    height: clamp(270px, 76cqw, 368px);
+    mask-image: linear-gradient(black calc(100% - 40px), transparent);
+  }
+
+  .portrait img {
+    width: 148cqh;
+  }
+
+  .report:not([hidden]) {
+    padding: 4px 4.4cqw;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding: 19px 4.4cqw 24px;
+  }
+}

@@ -16,9 +16,20 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The homepage lives in [src/app/page.tsx](src/app/page.tsx). The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The homepage bundles Inter Tight, Playfair Display, the illustration, and a sample review locally. **Try a Demo** works without an API server. Live PR analysis is disabled.
+
+## Browser tests
+
+With the frontend running, run the following from this directory. Set `PLAYWRIGHT_BASE_URL` if the app uses a different address from `http://127.0.0.1:3000`.
+
+```sh
+npx playwright install --only-shell chromium
+npm run test:e2e
+```
+
+The tests check the desktop and phone layouts, keyboard and touch interactions, and offline use after the homepage loads.
 
 ## Learn More
 
