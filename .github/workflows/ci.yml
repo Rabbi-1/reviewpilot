@@ -53,6 +53,9 @@ jobs:
       - name: Type-check and build the frontend
         run: docker compose run --rm -T --no-deps frontend npm run build
 
+      - name: Check the offline demo on desktop and mobile
+        run: docker compose run --rm -T --build --no-deps e2e
+
       - name: Show service diagnostics
         if: failure()
         run: |
