@@ -6,8 +6,10 @@ ReviewPilot will show where a change could introduce a bug, how to reproduce it
 and what to fix. You can explore the diff in your browser without signing in,
 installing a GitHub App or granting repository access.
 
-**Status** · Next.js, FastAPI, PostgreSQL and Redis run locally with Docker
-Compose. PR analysis and the demo are still planned. [View the roadmap](ROADMAP.md).
+**Status** · The homepage and offline demo are available locally. Choose
+**Try a Demo** to inspect a mock review of PR #42 and reveal a suggested fix.
+**Analyze PR** is disabled. A pasted link stays in your browser.
+[View the roadmap](ROADMAP.md).
 
 ## Run locally
 
@@ -45,6 +47,8 @@ docker compose exec -e RUN_INTEGRATION_TESTS=1 api pytest
 
 Rebuild after source changes using the startup command above.
 `docker compose down` stops the stack and keeps both data volumes.
+
+For desktop and mobile checks, see the [frontend browser tests](frontend/README.md#browser-tests).
 
 ### Run the API separately
 
@@ -90,5 +94,5 @@ a production build that checks TypeScript.
    the diff, with suggested fixes, test cases and a downloadable report.
 
 GitHub access is read-only. The worker never runs pull request code or
-posts comments. A bundled demo will let visitors explore a sample review
-without API keys.
+posts comments. The bundled demo works without API keys or requests to
+GitHub or an AI provider.

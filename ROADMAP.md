@@ -1,6 +1,6 @@
 # ReviewPilot roadmap
 
-**Up next** · Build the offline **Try a Demo** flow with a bundled sample PR and a clearly labeled mock review.
+**Up next** · Validate public GitHub pull request links in the API and connect the submission form.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
@@ -20,8 +20,8 @@ installing an app, or granting repository access.
 
 ## 2. Try a sample review
 
-- [ ] Make **Try a Demo** load a bundled sample PR and a deterministic mock review.
-- [ ] Label the mock results clearly and verify the demo works offline without API keys.
+- [x] Make **Try a Demo** load a bundled sample PR and a deterministic mock review.
+- [x] Label the mock results clearly and verify the demo works offline without API keys.
 
 ## 3. Review a public pull request on demand
 
