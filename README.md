@@ -1,9 +1,9 @@
 # ReviewPilot
 
 ReviewPilot helps developers inspect changes in public GitHub pull requests.
-The current release includes a working **offline demo**. Live AI reviews are
-[planned](ROADMAP.md), so **Analyze PR** is disabled and pasted links stay
-in the browser.
+The homepage offers an **offline demo**. **Analyze PR** is disabled and
+pasted links stay in the browser. The [submission API](#submit-a-review)
+can save a pending request. GitHub retrieval and AI analysis are [planned](ROADMAP.md).
 
 ## Try the demo
 
@@ -38,9 +38,9 @@ docker compose ps
 | Service | Default address | Purpose |
 | --- | --- | --- |
 | Next.js | [Homepage](http://127.0.0.1:3000) | Serves the demo and forwards `/api/v1` requests to FastAPI |
-| FastAPI | [API docs](http://127.0.0.1:3000/api/v1/docs) via Next.js or port 8000 directly | Runs migrations, reports health and validates GitHub PR links |
-| PostgreSQL | `postgres:5432` inside Compose | Stores the initial `reviews` table |
-| Redis | `redis:6379` inside Compose | Responds to readiness checks and will support background jobs |
+| FastAPI | [API docs](http://127.0.0.1:3000/api/v1/docs) via Next.js or port 8000 directly | Runs migrations, validates PR links and accepts guest reviews |
+| PostgreSQL | `postgres:5432` inside Compose | Stores reviews and pending jobs |
+| Redis | `redis:6379` inside Compose | Limits submission requests and will support background jobs |
 
 Set `FRONTEND_PORT` or `API_PORT` in `.env` to change a published port.
 Use `docker compose ps` to see the actual addresses. The images copy source
@@ -72,6 +72,37 @@ This endpoint checks syntax only. It makes no GitHub requests, saves no data
 and starts no review. Public access and PR existence will be checked during
 retrieval. The homepage still keeps pasted links in the browser.
 
+## Submit a review
+
+With the stack running, send `POST http://127.0.0.1:3000/api/v1/reviews`
+in Postman or use the [API docs](http://127.0.0.1:3000/api/v1/docs).
+Choose a raw JSON body and keep cookies enabled.
+
+```json
+{"url":"https://github.com/Rabbi-1/reviewpilot/pull/10"}
+```
+
+On **201 Created**, PostgreSQL has saved a `reviews` row and its
+`review_jobs` row in one transaction. The response includes `id`, `owner`,
+`repository`, `pr_number`, `status`, `created_at` and `expires_at`.
+`pending` means the job is saved. No worker dispatch, GitHub lookup or
+AI analysis runs yet.
+
+- **Read your review** with `GET /api/v1/reviews/{id}` using the path in
+  the `Location` header. Keep the same host and `reviewpilot_guest` cookie.
+  Only a hash of the random cookie is stored. Missing, inaccessible and
+  expired reviews all return 404.
+- **Retry** with the same cookie and PR link to get 200 and the original ID.
+  Owner and repository matching ignores case. Wait for the first response
+  before retrying. Requests without a guest cookie start independent sessions.
+- **Limits** allow three pending reviews per guest and 60 valid submission
+  attempts per minute per API peer, including retries. Requests through
+  Next.js share the proxy's allowance. Exceeding either limit returns 429.
+  Invalid links return 422. Storage or rate limiter failures return 503.
+- **Expiry** blocks access after 24 hours. Later submissions remove expired
+  rows for that guest. New sessions also remove up to 100 expired reviews
+  and their jobs per submission.
+
 ## Verify the stack
 
 [Health](http://127.0.0.1:3000/api/v1/health) checks the API process.
@@ -92,6 +123,8 @@ docker compose run --rm -T --no-deps frontend npm run build
 docker compose run --rm -T --build --no-deps e2e
 ```
 
+The submission tests migrate a temporary PostgreSQL schema and remove it
+afterward. The database user needs permission to create schemas.
 The last command builds and runs a temporary Playwright container against
 the running frontend. The first build downloads Chromium. The four regular
 services start without it. You can also [run the tests with npm](frontend/README.md#browser-tests).

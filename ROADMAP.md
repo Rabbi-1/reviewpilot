@@ -1,7 +1,7 @@
 # ReviewPilot roadmap
 
-**Up next** · Milestone 3 continues with guest review submission. Reuse the
-URL validator and keep the offline demo independent.
+**Up next** · Milestone 3 continues with read-only retrieval of public GitHub
+PR metadata and diffs. Submitted reviews stay pending until dispatch is ready.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
@@ -28,12 +28,13 @@ installing an app, or granting repository access.
 ## 3. Review a public pull request on demand
 
 - [x] [Validate GitHub PR links](README.md#validate-a-pull-request-link) in FastAPI and test valid and invalid inputs.
-- [ ] Accept explicit review submissions through the form and API.
+- [x] [Accept guest submissions](README.md#submit-a-review) and save each review and pending job in one PostgreSQL transaction.
+- [x] Limit submission rates and pending reviews. Test duplicate retries, guest isolation, expiry and rollback.
 - [ ] Handle inaccessible PRs, missing diffs, and GitHub rate limits.
 - [ ] Read the public diff without writing to GitHub and record the exact commits reviewed.
-- [ ] Apply request and concurrency limits before queueing. Test that guests can access only their own reviews.
-- [ ] Queue work through Redis and Celery, persist progress in PostgreSQL, and show failures in the UI.
-- [ ] Test retries, duplicate submissions, and new commits arriving during a review.
+- [ ] Dispatch pending jobs through Redis and Celery, limit worker concurrency and persist progress.
+- [ ] Test worker retries and new commits arriving during a review.
+- [ ] Connect the homepage form to the API and show progress and failures while keeping the demo independent.
 
 ## 4. Analyze the diff and deliver the report
 

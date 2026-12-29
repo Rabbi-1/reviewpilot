@@ -22,7 +22,9 @@ def test_store_connectivity_and_review_schema() -> None:
 
         # Closing the session rolls back this test row, including on failure.
         with Session(app.state.database) as session:
-            review = Review(owner="example", repository="demo", pull_number=1)
+            review = Review(
+                owner="example", repository="demo", pull_number=1, guest_hash="test"
+            )
             session.add(review)
             session.flush()
             session.refresh(review)
