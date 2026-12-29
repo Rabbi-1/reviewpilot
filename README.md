@@ -1,19 +1,26 @@
 # ReviewPilot
 
-**Paste a public GitHub pull request link. Get an AI review of the lines that changed.**
+ReviewPilot helps developers inspect changes in public GitHub pull requests.
+The current release includes a working **offline demo**. Live AI reviews are
+[planned](ROADMAP.md), so **Analyze PR** is disabled and pasted links stay
+in the browser.
 
-ReviewPilot will show where a change could introduce a bug, how to reproduce it
-and what to fix. You can explore the diff in your browser without signing in,
-installing a GitHub App or granting repository access.
+## Try the demo
 
-**Status** · The homepage and offline demo are available locally. Choose
-**Try a Demo** to inspect a mock review of PR #42 and reveal a suggested fix.
-**Analyze PR** is disabled. A pasted link stays in your browser.
-[View the roadmap](ROADMAP.md).
+Start the [frontend alone](frontend/README.md#run-the-frontend) or the
+[full stack](#run-locally). Open [ReviewPilot](http://127.0.0.1:3000) and
+choose **Try a Demo**. The mock review of PR #42 shows how a change to
+`src/cart.ts` allows a quantity of zero. Choose **Show suggested fix** to
+see the correction. Close the review or press **Escape** to return focus
+to **Try a Demo**. The URL field keeps your text.
+
+Once the homepage loads, the example works offline. It uses local assets
+and sample data, requires no sign-in or keys, and makes no requests to
+GitHub or an AI provider.
 
 ## Run locally
 
-Use Docker Compose v2 from the repository root. No GitHub or AI keys are needed.
+Run these commands from the repository root with Docker Compose v2.
 
 On first setup, copy [.env.example](.env.example) to `.env` and fill in
 `POSTGRES_PASSWORD` with a unique local password. Keep `.env` private.
@@ -109,6 +116,5 @@ development frontend at desktop and phone sizes.
 3. **Inspect the report.** The Next.js interface shows the findings alongside
    the diff, with suggested fixes, test cases and a downloadable report.
 
-GitHub access is read-only. The worker never runs pull request code or
-posts comments. The bundled demo works without API keys or requests to
-GitHub or an AI provider.
+The planned integration will read public data only. It will never run
+pull request code or post comments.
