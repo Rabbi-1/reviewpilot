@@ -74,6 +74,19 @@ services:
       retries: 5
       start_period: 30s
 
+  e2e:
+    profiles: ["test"]
+    build:
+      context: ./frontend
+      target: e2e
+    depends_on:
+      frontend:
+        condition: service_healthy
+    # Playwright reaches Next.js on loopback, independent of the published port.
+    network_mode: service:frontend
+    init: true
+    shm_size: 1gb
+
 volumes:
   postgres_data:
   redis_data:

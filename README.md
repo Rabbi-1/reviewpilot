@@ -1,19 +1,26 @@
 # ReviewPilot
 
-**Paste a public GitHub pull request link. Get an AI review of the lines that changed.**
+ReviewPilot helps developers inspect changes in public GitHub pull requests.
+The current release includes a working **offline demo**. Live AI reviews are
+[planned](ROADMAP.md), so **Analyze PR** is disabled and pasted links stay
+in the browser.
 
-ReviewPilot will show where a change could introduce a bug, how to reproduce it
-and what to fix. You can explore the diff in your browser without signing in,
-installing a GitHub App or granting repository access.
+## Try the demo
 
-**Status** · The homepage and offline demo are available locally. Choose
-**Try a Demo** to inspect a mock review of PR #42 and reveal a suggested fix.
-**Analyze PR** is disabled. A pasted link stays in your browser.
-[View the roadmap](ROADMAP.md).
+Start the [frontend alone](frontend/README.md#run-the-frontend) or the
+[full stack](#run-locally). Open [ReviewPilot](http://127.0.0.1:3000) and
+choose **Try a Demo**. The mock review of PR #42 shows how a change to
+`src/cart.ts` allows a quantity of zero. Choose **Show suggested fix** to
+see the correction. Close the review or press **Escape** to return focus
+to **Try a Demo**. The URL field keeps your text.
+
+Once the homepage loads, the example works offline. It uses local assets
+and sample data, requires no sign-in or keys, and makes no requests to
+GitHub or an AI provider.
 
 ## Run locally
 
-Use Docker Compose v2 from the repository root. No GitHub or AI keys are needed.
+Run these commands from the repository root with Docker Compose v2.
 
 On first setup, copy [.env.example](.env.example) to `.env` and fill in
 `POSTGRES_PASSWORD` with a unique local password. Keep `.env` private.
@@ -28,29 +35,44 @@ docker compose up --build -d --wait
 docker compose ps
 ```
 
-Open [ReviewPilot](http://127.0.0.1:3000) and check
-[readiness](http://127.0.0.1:3000/api/v1/ready) through the frontend.
-FastAPI returns `{"postgres":"ok","redis":"ok"}` when a SQL query and a Redis
-ping succeed. If either fails, it returns HTTP 503 and names the unavailable store.
+| Service | Default address | Purpose |
+| --- | --- | --- |
+| Next.js | [Homepage](http://127.0.0.1:3000) | Serves the demo and forwards `/api/v1` requests to FastAPI |
+| FastAPI | [API docs](http://127.0.0.1:3000/api/v1/docs) via Next.js or port 8000 directly | Runs Alembic migrations on startup and exposes health checks |
+| PostgreSQL | `postgres:5432` inside Compose | Stores the initial `reviews` table |
+| Redis | `redis:6379` inside Compose | Responds to readiness checks and will support background jobs |
 
-The API applies Alembic migrations before starting. By default, PostgreSQL
-and Redis stay inside the Compose network. The frontend (3000) and API
-(8000) bind to loopback. Change `FRONTEND_PORT` or `API_PORT` in `.env` if needed.
+Set `FRONTEND_PORT` or `API_PORT` in `.env` to change a published port.
+Use `docker compose ps` to see the actual addresses. The images copy source
+at build time. Repeat the startup command after edits. To rebuild just the
+UI while the stack is running, use `docker compose up --build -d --wait --no-deps frontend`.
+Stop the stack with `docker compose down` to retain both data volumes.
 
-Verify the schema and run the backend tests against both services.
+## Verify the stack
+
+[Health](http://127.0.0.1:3000/api/v1/health) checks the API process.
+[Readiness](http://127.0.0.1:3000/api/v1/ready) runs a SQL query and a Redis
+ping. Expect `{"postgres":"ok","redis":"ok"}` or HTTP 503 with the unavailable
+store identified.
+
+With all four services healthy, run the checks from the repository root.
 
 ```sh
-docker compose exec api alembic current --check-heads
-docker compose exec api alembic check
-docker compose exec -e RUN_INTEGRATION_TESTS=1 api pytest
+docker compose exec -T api alembic current --check-heads
+docker compose exec -T api alembic check
+docker compose exec -T api ruff check
+docker compose exec -T api ruff format --check
+docker compose exec -T -e RUN_INTEGRATION_TESTS=1 api pytest
+docker compose exec -T frontend npm run lint
+docker compose run --rm -T --no-deps frontend npm run build
+docker compose run --rm -T --build --no-deps e2e
 ```
 
-Rebuild after source changes using the startup command above.
-`docker compose down` stops the stack and keeps both data volumes.
+The last command builds and runs a temporary Playwright container against
+the running frontend. The first build downloads Chromium. The four regular
+services start without it. You can also [run the tests with npm](frontend/README.md#browser-tests).
 
-For desktop and mobile checks, see the [frontend browser tests](frontend/README.md#browser-tests).
-
-### Run the API separately
+## Run the API separately
 
 With Python 3.13 or newer and uv installed, run these commands from the repository root.
 uv uses the versions in [backend/uv.lock](backend/uv.lock).
@@ -78,8 +100,9 @@ for linting and `uv run --locked ruff format --check` for formatting.
 [GitHub Actions](.github/workflows/ci.yml) runs on pushes to any branch and
 pull requests targeting `main`. Each run starts the Compose stack with a fresh
 database, checks readiness through Next.js, and verifies the schema against
-the migrations. It runs Ruff, pytest with PostgreSQL and Redis, ESLint, and
-a production build that checks TypeScript.
+the migrations. It runs Ruff, pytest with PostgreSQL and Redis, ESLint, a
+production build with TypeScript checks, and Playwright against the running
+development frontend at desktop and phone sizes.
 
 ## Planned architecture
 
@@ -93,6 +116,5 @@ a production build that checks TypeScript.
 3. **Inspect the report.** The Next.js interface shows the findings alongside
    the diff, with suggested fixes, test cases and a downloadable report.
 
-GitHub access is read-only. The worker never runs pull request code or
-posts comments. The bundled demo works without API keys or requests to
-GitHub or an AI provider.
+The planned integration will read public data only. It will never run
+pull request code or post comments.

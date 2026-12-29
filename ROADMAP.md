@@ -1,6 +1,7 @@
 # ReviewPilot roadmap
 
-**Up next** · Validate public GitHub pull request links in the API and connect the submission form.
+**Up next** · Milestone 3 starts with server-side validation of public GitHub
+PR links. Connect the form to the API and keep the offline demo independent.
 
 **MVP goal** — A visitor can paste a public GitHub pull request URL, follow
 the analysis, and inspect a report in the browser without signing in,
@@ -22,6 +23,7 @@ installing an app, or granting repository access.
 
 - [x] Make **Try a Demo** load a bundled sample PR and a deterministic mock review.
 - [x] Label the mock results clearly and verify the demo works offline without API keys.
+- [x] Run [desktop and phone tests](frontend/tests/landing.spec.ts) in Docker for the layout, keyboard navigation and offline demo.
 
 ## 3. Review a public pull request on demand
 

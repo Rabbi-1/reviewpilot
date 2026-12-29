@@ -4,5 +4,7 @@
 !next.config.ts
 !eslint.config.mjs
 !tsconfig.json
+!playwright.config.ts
+!tests/
 !public/
 !src/

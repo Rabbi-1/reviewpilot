@@ -1,27 +1,34 @@
 # Working on ReviewPilot
 
-Read [README.md](README.md), check the active milestone in [ROADMAP.md](ROADMAP.md)
-and inspect the working tree before editing. Keep changes small and focused on
-the requested functionality. This is a solo project.
+Read [README.md](README.md) and check [ROADMAP.md](ROADMAP.md) for the active
+milestone. Verify the checkout with `git rev-parse --show-toplevel` and inspect
+`git status --short --branch` before editing. For frontend work, also read
+[frontend/AGENTS.md](frontend/AGENTS.md). Keep changes small and focused.
 
 ## Product
 
-- A guest pastes a public GitHub PR URL, follows progress and inspects an
-  interactive diff. Include severity, evidence, copyable fixes, suggested
-  tests, a summary and a JSON download. A clean PR can have zero findings.
+- **Current behavior.** The homepage offers a local mock review. Keep
+  **Analyze PR** disabled until live intake is ready. Typing, pressing Enter
+  or opening the demo must not transmit a pasted URL in the current release.
+- **Try a Demo** uses a bundled example with a visible mock label. It must
+  work after the page loads without API keys, a backend request, GitHub or
+  an AI provider. Keep this path independent when adding live reviews.
+- **Target workflow.** A guest pastes a public GitHub PR URL, follows
+  progress and inspects an interactive diff. Include severity, evidence,
+  copyable fixes, suggested tests, a summary and a JSON download. A clean
+  PR can have zero findings.
 - Keep the flow free of sign-in, installation and visitor credentials.
   GitHub access is read-only. Private repositories, webhooks and automatic
   comments are outside the MVP.
-- **Try a Demo** uses a bundled example with a visible mock label. It must
-  work without API keys or calls to GitHub or the AI provider.
 
 ## Architecture and safeguards
 
-Follow the [architecture diagram](docs/assets/architecture.svg). Use Next.js
-App Router, TypeScript and Tailwind for the UI. Keep FastAPI routes under
-`/api/v1`. Share one Python codebase between the API and Celery workers.
-Use Docker Compose locally, SQLAlchemy 2.0 and Alembic for PostgreSQL,
-and Redis for job delivery.
+The [Compose stack](compose.yaml) runs Next.js, FastAPI, PostgreSQL and
+Redis. Keep FastAPI routes under `/api/v1`, which Next.js forwards to the API.
+Use SQLAlchemy 2.0 and include Alembic migrations with schema changes.
+The [architecture diagram](docs/assets/architecture.svg) shows the target
+system. When adding Celery workers, share the API's Python codebase and use
+Redis for delivery.
 
 1. Validate `https://github.com/<owner>/<repo>/pull/<number>` on the server.
    Construct GitHub API requests from the parsed identifiers. Never fetch
@@ -43,13 +50,18 @@ and Redis for job delivery.
 
 ## Development workflow
 
-- Check `git status --short --branch` and preserve unrelated work. Use
-  short-lived `<type>/<kebab-case-description>` branches from `main`, such
-  as `feat/public-pr-input`. Use Conventional Commits with an optional scope,
-  such as `feat(web): accept public PR links` or `docs: explain local setup`.
-- Use typed interfaces. Add migrations with schema changes and keep lockfiles
-  in sync. Test affected behavior and failures with pytest, frontend component
-  tests and Playwright as applicable. Report what ran and any limitations.
+- Preserve unrelated work. Use short-lived `<type>/<kebab-case-description>`
+  branches from an up-to-date `main`, such as `feat/public-pr-input`.
+  Use Conventional Commits with an optional scope, such as
+  `feat(web): accept public PR links` or `docs: explain local setup`.
+- Commit when asked. Push or open a pull request only with explicit approval.
+  Keep `HANDOFF.md`, `.env` and `compose.override.yaml` local.
+- Use typed interfaces and keep `frontend/package-lock.json` and
+  `backend/uv.lock` in sync with dependency changes.
+- Test affected behavior and failures with pytest, frontend component tests
+  and Playwright as applicable. Run the relevant [local checks](README.md#verify-the-stack).
+  Rebuild after edits because the containers copy source at build time.
+  Preserve local database volumes. Report what ran and any limitations.
 - Explain important decisions briefly. Keep the README, roadmap and diagram
   accurate. Keep documentation in these existing files unless asked otherwise.
   Never present planned work, mocks or estimates as measured results.
