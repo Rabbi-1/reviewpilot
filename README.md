@@ -38,7 +38,7 @@ docker compose ps
 | Service | Default address | Purpose |
 | --- | --- | --- |
 | Next.js | [Homepage](http://127.0.0.1:3000) | Serves the demo and forwards `/api/v1` requests to FastAPI |
-| FastAPI | [API docs](http://127.0.0.1:3000/api/v1/docs) via Next.js or port 8000 directly | Runs Alembic migrations on startup and exposes health checks |
+| FastAPI | [API docs](http://127.0.0.1:3000/api/v1/docs) via Next.js or port 8000 directly | Runs migrations, reports health and validates GitHub PR links |
 | PostgreSQL | `postgres:5432` inside Compose | Stores the initial `reviews` table |
 | Redis | `redis:6379` inside Compose | Responds to readiness checks and will support background jobs |
 
@@ -47,6 +47,30 @@ Use `docker compose ps` to see the actual addresses. The images copy source
 at build time. Repeat the startup command after edits. To rebuild just the
 UI while the stack is running, use `docker compose up --build -d --wait --no-deps frontend`.
 Stop the stack with `docker compose down` to retain both data volumes.
+
+## Validate a pull request link
+
+In the [API docs](http://127.0.0.1:3000/api/v1/docs), open
+`POST /api/v1/pull-requests/validate` and choose **Try it out**. Send this JSON body.
+
+```json
+{"url":"https://github.com/Rabbi-1/reviewpilot/pull/9"}
+```
+
+A valid link returns HTTP 200 with the parsed identifiers.
+
+```json
+{"owner":"Rabbi-1","repository":"reviewpilot","pr_number":9}
+```
+
+Use the main PR link without a trailing slash, query, fragment or extra path
+such as `/files`. The PR number must be a positive decimal integer without
+leading zeros and fit in the database column (maximum 2,147,483,647).
+Invalid links return HTTP 422.
+
+This endpoint checks syntax only. It makes no GitHub requests, saves no data
+and starts no review. Public access and PR existence will be checked during
+retrieval. The homepage still keeps pasted links in the browser.
 
 ## Verify the stack
 

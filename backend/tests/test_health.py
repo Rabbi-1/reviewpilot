@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from unittest.mock import MagicMock, Mock
 
 import pytest
@@ -9,12 +8,6 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import OperationalError
 
 from app.main import app
-
-
-@pytest.fixture
-def client() -> Iterator[TestClient]:
-    with TestClient(app) as test_client:
-        yield test_client
 
 
 def test_health_reports_ok(client: TestClient) -> None:
